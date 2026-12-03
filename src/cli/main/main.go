@@ -69,7 +69,23 @@ func main() {
 		Missing:     miss,
 	}
 
+	os := dataclasses.MetadataStr{"Os", "TempleOS"}
+	hName := dataclasses.MetadataStr{"HostName", "KingTerry"}
+	users := dataclasses.MetadataStrS{"Users", []string{"Davis", "theTerrible"}}
+	name.Value = "Example laptop"
+	desc.Value = "HolyC"
+
+	host := taxa.HostE{
+		ID:          id,
+		Name:        name,
+		Description: desc,
+		OS:          os,
+		HostName:    hName,
+		Users:       users,
+	}
+
 	fmt.Println(coil.WriteEpithet(file) + "fin")
+	fmt.Println(coil.WriteEpithet(host) + "fin")
 }
 
 /*
