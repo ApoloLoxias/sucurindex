@@ -51,12 +51,18 @@ func (md MetadataStrS) MetadataS() MetadataS {
 	return MetadataS{Kind: md.Kind, Value: md.Value}
 }
 
-type ID struct {
-	Value uuid.UUID
+type ID uuid.UUID
+
+func (id ID) String() string {
+	return uuid.UUID(id).String()
 }
 
 func (id ID) MetadataS() MetadataS {
-	return MetadataS{Kind: "ID", Value: []string{id.Value.String()}}
+	return MetadataS{Kind: "ID", Value: []string{id.String()}}
+}
+
+func NewID() ID {
+	return ID(uuid.New())
 }
 
 type MetadataLinkS struct {

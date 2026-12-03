@@ -3,13 +3,11 @@ package dataclasses
 import (
 	"fmt"
 	"strings"
-
-	"github.com/google/uuid"
 )
 
 type Link struct {
-	Source     uuid.UUID
-	Target     uuid.UUID
+	Source     ID
+	Target     ID
 	Properties LinkPropertyS
 }
 
@@ -18,12 +16,10 @@ type LinkProperty struct {
 	Value string
 }
 
-type LinkPropertyS struct {
-	Properties []LinkProperty
-}
+type LinkPropertyS []LinkProperty
 
 func (l Link) String() string {
-	if len(l.Properties.Properties) != 0 {
+	if len(l.Properties) != 0 {
 		return fmt.Sprintf("[[%s]]<!--%s-->", l.Target.String(), l.Properties.String())
 	}
 	return fmt.Sprintf("[[%s]]", l.Target.String())
@@ -31,8 +27,8 @@ func (l Link) String() string {
 
 func (lp LinkPropertyS) String() string {
 	var sb strings.Builder
-	if len(lp.Properties) != 0 {
-		for i, property := range lp.Properties {
+	if len(lp) != 0 {
+		for i, property := range lp {
 			if i != 0 {
 				sb.WriteString(" ")
 			}

@@ -23,6 +23,7 @@ func WriteEpithet(epithet dataclasses.Epithet) string {
 func writeGenericMDS(epithet dataclasses.Epithet) string {
 	var b strings.Builder
 	gmds := epithet.GenericMDS()
+	// id := gmds[0].Value[0]
 	name := gmds[1].Value[0]
 	description := gmds[2].Value[0]
 
@@ -37,16 +38,13 @@ func writeSpecificMDS(epithet dataclasses.Epithet) string {
 	var b strings.Builder
 
 	for _, mds := range epithet.SpecificMDS() {
-		if len(mds.Value) != 0 {
-			b.WriteString(fmt.Sprintf("\n### %s\n", mds.Kind))
-		}
 		vs := mds.Value
 		if len(vs) != 0 {
+			b.WriteString(fmt.Sprintf("\n### %s\n", mds.Kind))
 			for _, v := range vs {
-				b.WriteString(fmt.Sprintf("\n%s\n", v))
+				b.WriteString(fmt.Sprintf("%s\n", v))
 			}
 		}
-		b.WriteString("\n")
 	}
 
 	return b.String()

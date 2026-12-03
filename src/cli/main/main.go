@@ -1,6 +1,79 @@
 package main
 
 import (
+	"fmt"
+
+	"github.com/ApoloLoxias/sucurindex/src/coil"
+	"github.com/ApoloLoxias/sucurindex/src/dataclasses"
+	"github.com/ApoloLoxias/sucurindex/src/dataclasses/taxa"
+)
+
+func main() {
+	id := dataclasses.ID{1}
+	name := dataclasses.MetadataStr{
+		Kind:  "Name",
+		Value: "Example File",
+	}
+	desc := dataclasses.MetadataStr{
+		Kind:  "Description",
+		Value: "This is an example file",
+	}
+	paths := dataclasses.MetadataStrS{
+		Kind:  "Paths",
+		Value: []string{"path/to/file", "path/to/name"},
+	}
+	id1 := dataclasses.NewID()
+	id2 := dataclasses.NewID()
+	p1 := dataclasses.LinkProperty{
+		Name:  "direction",
+		Value: "outgoing",
+	}
+	p2 := dataclasses.LinkProperty{
+		Name:  "type",
+		Value: "inspired_by",
+	}
+	props := []dataclasses.LinkProperty{p1, p2}
+
+	l := dataclasses.Link{
+		Source:     id1,
+		Target:     id2,
+		Properties: props,
+	}
+	links := dataclasses.MetadataLinkS{[]dataclasses.Link{l, l}}
+	tags := dataclasses.MetadataStrS{
+		Kind:  "Tags",
+		Value: []string{"tag1", "tag2"},
+	}
+	size := dataclasses.MetadataInt{
+		Kind:  "Size",
+		Value: 1,
+	}
+	mtime := dataclasses.MetadataInt{
+		Kind:  "Mtime",
+		Value: 2,
+	}
+	miss := dataclasses.MetadataBool{
+		Kind:  "Missing",
+		Value: false,
+	}
+
+	file := taxa.FileE{
+		ID:          id,
+		Name:        name,
+		Description: desc,
+		Paths:       paths,
+		Links:       links,
+		Tags:        tags,
+		Size:        size,
+		Mtime:       mtime,
+		Missing:     miss,
+	}
+
+	fmt.Println(coil.WriteEpithet(file) + "fin")
+}
+
+/*
+import (
 	"bufio"
 	"fmt"
 	"os"
@@ -97,3 +170,4 @@ func cliSLither(args []string) {
 	}
 	fmt.Printf("    SucI: Slithering through %v\n", args[0])
 }
+*/

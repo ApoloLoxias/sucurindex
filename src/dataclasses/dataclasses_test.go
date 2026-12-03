@@ -1,14 +1,13 @@
 package dataclasses
 
 import (
-	"github.com/google/uuid"
 	"reflect"
 	"testing"
 )
 
 func TestLink(t *testing.T) {
-	id1 := uuid.New()
-	id2 := uuid.New()
+	id1 := NewID()
+	id2 := NewID()
 	p1 := LinkProperty{
 		Name:  "direction",
 		Value: "outgoing",
@@ -17,7 +16,7 @@ func TestLink(t *testing.T) {
 		Name:  "type",
 		Value: "inspired_by",
 	}
-	props := []LinkProperty{p1, p2}
+	props := LinkPropertyS{p1, p2}
 
 	l := Link{
 		Source:     id1,
