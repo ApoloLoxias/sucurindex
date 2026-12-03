@@ -92,6 +92,10 @@ func main() {
 	env, err := environment.GetEnv()
 	fmt.Println(err)
 	fmt.Println(venom.StoreEpithetString(env, coil.WriteEpithet(file), file.ID))
+
+	decodedFile := coil.ParseMdString(coil.WriteEpithet(file))
+	fmt.Println("decoded:")
+	fmt.Println(decodedFile)
 }
 
 /*
