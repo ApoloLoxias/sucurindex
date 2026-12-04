@@ -6,7 +6,6 @@ import (
 	"github.com/ApoloLoxias/sucurindex/src/coil"
 	"github.com/ApoloLoxias/sucurindex/src/dataclasses"
 	"github.com/ApoloLoxias/sucurindex/src/dataclasses/taxa"
-	"github.com/ApoloLoxias/sucurindex/src/environment"
 	"github.com/ApoloLoxias/sucurindex/src/venom"
 )
 
@@ -89,13 +88,13 @@ func main() {
 	fmt.Println(coil.WriteEpithet(file) + "fin")
 	fmt.Println(coil.WriteEpithet(host) + "fin")
 
-	env, err := environment.GetEnv()
-	fmt.Println(err)
-	fmt.Println(venom.StoreEpithetString(env, coil.WriteEpithet(file), file.ID))
-
 	decodedFile := coil.ParseMdString(coil.WriteEpithet(file))
 	fmt.Println("decoded:")
 	fmt.Println(decodedFile)
+
+	fmt.Println(venom.InitEnviornment())
+	fmt.Println(venom.BurnEpithet(file))
+	fmt.Println(venom.BurnEpithet(host))
 }
 
 /*

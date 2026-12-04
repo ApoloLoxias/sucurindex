@@ -12,6 +12,16 @@ const (
 	Volume     Taxon = "volume"
 )
 
+var Taxa = [7]Taxon{
+	File,
+	FileSystem,
+	Host,
+	Machine,
+	Mount,
+	Storage,
+	Volume,
+}
+
 type Epithet interface {
 	Taxon() Taxon
 	GenericMDS() [3]MetadataS
