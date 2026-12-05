@@ -1,6 +1,7 @@
 package coil
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/ApoloLoxias/sucurindex/src/dataclasses"
@@ -25,40 +26,62 @@ func ReadFileE(fileEpithetString string, id dataclasses.ID) string {
 }
 */
 
-func ParseMdString(mdString string) []dataclasses.MetadataS {
-	var md []dataclasses.MetadataS
+func ParseMdString(mdString string) ([]dataclasses.MetadataS, error) {
+	var result []dataclasses.MetadataS
 
-	parts := strings.Split(mdString, delimiter)
-	generic := parts[0]
-	specific := parts[1]
-
-	parts = strings.SplitN(generic, "\n", 2)
-	nameString := parts[0][2:]
-	nameMd := dataclasses.MetadataS{Kind: "Name", Value: []string{nameString}}
-	md = append(md, nameMd)
-
-	descriptionString := parts[1]
-	descriptionMd := dataclasses.MetadataS{Kind: "Description", Value: []string{descriptionString}}
-	md = append(md, descriptionMd)
-
-	blocks := strings.Split(specific, "\n### ")
-	for _, block := range blocks {
-		lines := strings.Split(block, "\n")
-		var kindString string
-		var valueStringSlice []string
-		for i, line := range lines {
-			if i == 0 {
-				kindString = line
-			} else {
-				valueStringSlice = append(valueStringSlice, line)
-			}
-		}
-		blockMD := dataclasses.MetadataS{
-			Kind:  kindString,
-			Value: valueStringSlice,
-		}
-		md = append(md, blockMD)
+	if mdString == "" {
+		return nil, fmt.Errorf("empty string")
 	}
 
-	return md
+	generic, specific, ok := strings.Cut(mdString, delimiter)
+	if !ok {
+		return nil, fmt.Errorf("no delimiter")
+	}
+	if strings.Contains(specific, delimiter) {
+		return nil, fmt.Errorf("multiple delimiters")
+	}
+
+	generic = strings.TrimSpace(generic)
+	name, description, ok := strings.Cut(generic, "\n")
+	name, ok = strings.CutPrefix(name, "#")
+	if !ok {
+		return nil, fmt.Errorf("first non-blank line is not a level1 header")
+	}
+	name = strings.TrimSpace(name)
+	description = strings.TrimSpace(description)
+	result = append(result, dataclasses.MetadataS{
+		Kind:  "Name",
+		Value: []string{name},
+	})
+	result = append(result, dataclasses.MetadataS{
+		Kind:  "Description",
+		Value: []string{description},
+	})
+
+	specific, ok = strings.CutSuffix(specific, "\n---\n")
+	if !ok {
+		return nil, fmt.Errorf("does not end with '\n---\n'")
+	}
+	specific = strings.TrimSpace(specific)
+	specific, ok = strings.CutPrefix(specific, "###")
+	if !ok {
+		return nil, fmt.Errorf("malformed first specific field")
+	}
+	specific = strings.TrimSpace(specific)
+	specificFields := strings.SplitSeq(specific, "###")
+
+	for field := range specificFields {
+		field = strings.TrimSpace(field)
+		lines := strings.Split(field, "\n")
+		if lines[0] == "" {
+			return nil, fmt.Errorf("unnamed field")
+		}
+		data := dataclasses.MetadataS{
+			Kind:  lines[0],
+			Value: lines[1:],
+		}
+		result = append(result, data)
+	}
+
+	return result, nil
 }

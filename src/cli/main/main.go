@@ -88,7 +88,8 @@ func main() {
 	fmt.Println(coil.WriteEpithet(file) + "fin")
 	fmt.Println(coil.WriteEpithet(host) + "fin")
 
-	decodedFile := coil.ParseMdString(coil.WriteEpithet(file))
+	decodedFile, err := coil.ParseMdString(coil.WriteEpithet(file))
+	fmt.Println(err)
 	fmt.Println("decoded:")
 	fmt.Println(decodedFile)
 
