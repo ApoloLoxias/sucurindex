@@ -2,10 +2,11 @@ package coil
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/ApoloLoxias/sucurindex/src/dataclasses"
-	//"github.com/ApoloLoxias/sucurindex/src/dataclasses/taxa"
+	"github.com/ApoloLoxias/sucurindex/src/dataclasses/taxa"
 )
 
 /*
@@ -84,4 +85,106 @@ func ParseMdString(mdString string) ([]dataclasses.MetadataS, error) {
 	}
 
 	return result, nil
+}
+
+// MetdatadaS-slice to MetadataV-slice
+func MdSSToMdVS(mdS []dataclasses.MetadataS) ([]dataclasses.MetadataV, error) {
+	mdValues := []dataclasses.MetadataV{}
+	for _, md := range mdS {
+		var mdV dataclasses.MetadataV
+		var err error
+		switch md.Kind {
+		case "Id":
+			mdV, err = md.ID()
+			if err != nil {
+				return nil, err
+			}
+		case "Name", "Description":
+			mdV, err = md.MetadataStr()
+			if err != nil {
+				return nil, err
+			}
+		case "Paths", "Tags":
+			mdV, err = md.MetadataStrS()
+			if err != nil {
+				return nil, err
+			}
+		case "Links":
+			mdV, err = md.MetadataLinkS()
+			if err != nil {
+				return nil, err
+			}
+		case "Size", "Mtime":
+			mdV, err = md.MetadataInt()
+			if err != nil {
+				return nil, err
+			}
+		case "Missing":
+			mdV, err = md.MetadataBool()
+			if err != nil {
+				return nil, err
+			}
+		default:
+			return nil, fmt.Errorf("unknown field")
+		}
+		mdValues = append(mdValues, mdV)
+	}
+
+	return mdValues, nil
+}
+
+func IsFileE(mdVS []dataclasses.MetadataV) bool {
+	fields := []string{"Id", "Name", "Description", "Paths",
+		"Links", "Tags", "Size", "Mtime", "Missing"}
+	for _, mdV := range mdVS {
+		if !slices.Contains(fields, mdV.MetadataS().Kind) {
+			return false
+		}
+	}
+	return true
+}
+
+func MetadataVSToFileE(mdVS []dataclasses.MetadataV) (taxa.FileE, error) {
+	fileE := taxa.FileE{}
+	if !IsFileE(mdVS) {
+		return fileE, fmt.Errorf("not a fileE")
+	}
+
+	for _, field := range mdVS {
+		switch field.MetadataS().Kind {
+		case "Id":
+			fileE.ID = field.(dataclasses.ID)
+		case "Description":
+			fileE.Description = field.(dataclasses.MetadataStr)
+		case "Paths":
+			fileE.Paths = field.(dataclasses.MetadataStrS)
+		case "Links":
+			fileE.Links = field.(dataclasses.MetadataLinkS)
+		case "Tags":
+			fileE.Tags = field.(dataclasses.MetadataStrS)
+		case "Size":
+			fileE.Size = field.(dataclasses.MetadataInt)
+		case "Mtime":
+			fileE.Mtime = field.(dataclasses.MetadataInt)
+		case "Missing":
+			fileE.Missing = field.(dataclasses.MetadataBool)
+		}
+	}
+
+	return fileE, nil
+}
+
+func UnserializeFileE(mdString string) (taxa.FileE, error) {
+	mdSS, err := ParseMdString(mdString)
+	if err != nil {
+		return taxa.FileE{}, err
+	}
+
+	mdVS, err := MdSSToMdVS(mdSS)
+	if err != nil {
+		return taxa.FileE{}, err
+	}
+
+	fileE, err := MetadataVSToFileE(mdVS)
+	return fileE, err
 }

@@ -61,17 +61,17 @@ type MetadataBool struct {
 	Value bool
 }
 
-func (md MetadataStr) MetdatadaBool() (MetadataBool, error) {
+func (md MetadataS) MetadataBool() (MetadataBool, error) {
 	var mdBool MetadataBool
 	mdBool.Kind = md.Kind
 	if len(md.Value) != 1 {
 		return mdBool, fmt.Errorf("len(Value) != 1")
 	}
-	if md.Value == "true" {
+	if md.Value[0] == "true" {
 		mdBool.Value = true
 		return mdBool, nil
 	}
-	if md.Value == "false" {
+	if md.Value[0] == "false" {
 		mdBool.Value = false
 		return mdBool, nil
 	}
