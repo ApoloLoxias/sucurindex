@@ -152,6 +152,8 @@ func MetadataVSToFileE(mdVS []dataclasses.MetadataV) (taxa.FileE, error) {
 
 	for _, field := range mdVS {
 		switch field.MetadataS().Kind {
+		case "Name": // The bug was forgetting to add this case!
+			fileE.Name = field.(dataclasses.MetadataStr)
 		case "Id":
 			fileE.ID = field.(dataclasses.ID)
 		case "Description":
@@ -168,9 +170,22 @@ func MetadataVSToFileE(mdVS []dataclasses.MetadataV) (taxa.FileE, error) {
 			fileE.Mtime = field.(dataclasses.MetadataInt)
 		case "Missing":
 			fileE.Missing = field.(dataclasses.MetadataBool)
+		default: //for the name, or first "# NAME" field, the value is the kind?
+			/*
+				if field.MetadataS().Kind != "Name" { //check that it actually is name
+					return fileE, fmt.Errorf("Unknown field")
+				}
+				fmt.Println("LOOK HERE!!! field=", field)
+				fmt.Println("field.MetadataS()=", field.MetadataS())
+				fileE.Name = field.(dataclasses.MetadataStr) // Now we got the name
+				fmt.Println("fileE.Name=", fileE.Name)
+			*/
+			// actually, I just had forgot to add a case "Name"
+			return taxa.FileE{}, fmt.Errorf("not fileE - unrecognized field")
 		}
 	}
 
+	//note: still no guard against duplicate fields
 	return fileE, nil
 }
 

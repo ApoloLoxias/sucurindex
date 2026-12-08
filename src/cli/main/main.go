@@ -106,13 +106,27 @@ func main() {
 	fmt.Println("decoded:")
 	fmt.Println(decodedFile)
 
-	fmt.Println(venom.InitEnviornment())
-	fmt.Println(venom.BurnEpithet(file))
-	fmt.Println(venom.BurnEpithet(host))
+	fmt.Println(venom.InitEnviornment()) //nil
+	fmt.Println(venom.BurnEpithet(file)) //nil
+	fmt.Println(venom.BurnEpithet(host)) //nil
 
 	unserializedFile, err := coil.UnserializeFileE(coil.WriteEpithet(file))
-	fmt.Println(unserializedFile, err)
+	fmt.Println(unserializedFile, err) //no name
 	fmt.Println(coil.WriteEpithet(unserializedFile))
+
+	fmt.Println("mdSS, err := coil.ParseMdString(WriteEpithet(file))")
+	mdSS, err := coil.ParseMdString(coil.WriteEpithet(file))
+	fmt.Println("err", err)
+	fmt.Println(mdSS)
+	fmt.Println("mdVS, err := MdSSToMdVS(mdSS)")
+	mdVS, err := coil.MdSSToMdVS(mdSS)
+	fmt.Println("err", err)
+	fmt.Println(mdVS)
+	fmt.Println("file, err := MetadataVSToFileE(mdVS)")
+	fileE, err := coil.MetadataVSToFileE(mdVS) // Name is lost Here!!
+	fmt.Println("err", err)
+	fmt.Println(fileE)
+	fmt.Println(coil.WriteEpithet(fileE))
 }
 
 /*
