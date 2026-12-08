@@ -3,12 +3,24 @@ package main
 import (
 	"fmt"
 
-	"github.com/ApoloLoxias/sucurindex/src/coil"
+	//"github.com/ApoloLoxias/sucurindex/src/coil"
 	"github.com/ApoloLoxias/sucurindex/src/dataclasses"
-	"github.com/ApoloLoxias/sucurindex/src/dataclasses/taxa"
-	"github.com/ApoloLoxias/sucurindex/src/venom"
+	//"github.com/ApoloLoxias/sucurindex/src/dataclasses/taxa"
+	//"github.com/ApoloLoxias/sucurindex/src/venom"
 )
 
+func main() {
+	linkStr := "[[718d287c-4ef5-4c08-8949-63f8f8cf7625]]<!--direction=outgoing, type=inspired_by,-->"
+	link, err := dataclasses.ParseLinkString(linkStr)
+	fmt.Println(err)
+	fmt.Println(link)
+	fmt.Println("Target", link.Target)
+	fmt.Println("Properties", link.Properties)
+	fmt.Println("Prop1 .Name .Value", link.Properties[0].Name, link.Properties[0].Value)
+
+}
+
+/*
 func main() {
 	id := dataclasses.ID{1}
 	name := dataclasses.MetadataStr{
@@ -96,7 +108,10 @@ func main() {
 	fmt.Println(venom.InitEnviornment())
 	fmt.Println(venom.BurnEpithet(file))
 	fmt.Println(venom.BurnEpithet(host))
+
+	fmt.Println(coil.UnserializeFileE(coil.WriteEpithet(file)))
 }
+*/
 
 /*
 import (

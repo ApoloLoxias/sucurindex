@@ -124,6 +124,58 @@ type MetadataLinkS struct {
 	Value []Link
 }
 
+// [[718d287c-4ef5-4c08-8949-63f8f8cf7625]]<!--direction=outgoing, type=inspired_by,-->
+
+func ParseLinkString(str string) (Link, error) {
+	var link Link
+
+	str, ok := strings.CutPrefix(str, "[[")
+	if !ok {
+		return Link{}, fmt.Errorf("1")
+	}
+	// str = 718d287c-4ef5-4c08-8949-63f8f8cf7625]]<!--direction=outgoing, type=inspired_by,-->
+	before, after, ok := strings.Cut(str, "]]")
+	if !ok {
+		return Link{}, fmt.Errorf("2")
+	}
+	// before = 718d287c-4ef5-4c08-8949-63f8f8cf7625; after = <!--direction=outgoing, type=inspired_by,-->
+
+	targetUUID, err := uuid.Parse(before) // 718d287c-4ef5-4c08-8949-63f8f8cf7625
+	if err != nil {
+		return Link{}, fmt.Errorf("3")
+	}
+	targetID := ID(targetUUID)
+	link.Target = targetID
+
+	after, ok = strings.CutPrefix(after, "<!--")
+	if !ok {
+		return Link{}, fmt.Errorf("4")
+	}
+	// after = direction=outgoing, type=inspired_by,-->
+	after, ok = strings.CutSuffix(after, ",-->")
+	if !ok {
+		return Link{}, fmt.Errorf("5")
+	}
+	// after = direction=outgoing, type=inspired_by
+	propsStrS := strings.Split(after, ", ")
+	// propsStrS = []string{"direction=outgoing", "type=inspired_by"}
+	var props = LinkPropertyS{}
+	for _, propStr := range propsStrS {
+		var prop LinkProperty
+		name, value, ok := strings.Cut(propStr, "=") // direction, outgoing, true
+		if !ok {
+			return Link{}, fmt.Errorf("6")
+		}
+		prop.Name = name
+		prop.Value = value
+		props = append(props, prop)
+	}
+
+	link.Properties = props
+	return link, nil
+
+}
+
 func (md MetadataS) MetadataLinkS() (MetadataLinkS, error) {
 	var mdLinkS MetadataLinkS
 	for _, str := range md.Value {
