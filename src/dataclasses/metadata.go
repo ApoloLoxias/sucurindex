@@ -179,35 +179,11 @@ func ParseLinkString(str string) (Link, error) {
 func (md MetadataS) MetadataLinkS() (MetadataLinkS, error) {
 	var mdLinkS MetadataLinkS
 	for _, str := range md.Value {
-		var link Link
-		var properties = LinkPropertyS{}
-		str, ok := strings.CutPrefix(str, "[[")
-		if !ok {
-			return mdLinkS, fmt.Errorf("not a link")
-		}
-		before, after, ok := strings.Cut(str, "]]")
-		if !ok {
-			return mdLinkS, fmt.Errorf("not a link")
-		}
-		targetID, err := uuid.Parse(before)
+		link, err := ParseLinkString(str)
 		if err != nil {
 			return mdLinkS, err
 		}
-		idTarget := ID(targetID)
-		link.Target = idTarget
-		var property LinkProperty
-		strSeq := strings.SplitSeq(after, ",")
-		for str = range strSeq {
-			str = strings.TrimSpace(str)
-			name, value, ok := strings.Cut(str, "=")
-			if !ok {
-				return mdLinkS, fmt.Errorf("not a link")
-			}
-			property.Name = name
-			property.Value = value
-			properties = append(properties, property)
-		}
-		link.Properties = properties
+
 		mdLinkS.Value = append(mdLinkS.Value, link)
 	}
 	return mdLinkS, nil
