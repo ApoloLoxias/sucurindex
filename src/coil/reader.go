@@ -134,7 +134,7 @@ func MdSSToMdVS(mdS []dataclasses.MetadataS) ([]dataclasses.MetadataV, error) {
 }
 
 func IsFileE(mdVS []dataclasses.MetadataV) bool {
-	fields := []string{"Id", "Name", "Description", "Paths",
+	fields := []string{"ID", "Name", "Description", "Paths",
 		"Links", "Tags", "Size", "Mtime", "Missing"}
 	for _, mdV := range mdVS {
 		if !slices.Contains(fields, mdV.MetadataS().Kind) {
@@ -144,43 +144,77 @@ func IsFileE(mdVS []dataclasses.MetadataV) bool {
 	return true
 }
 
+func MetadataVSKind( mdVS []dataclasses.MetadataV) dataclasses.Taxon{
+	if IsFileE(mdVS){
+		return dataclasses.File
+	}
+	return dataclasses.Taxon("Malformed or unimplemented taxon")
+}
+
 func MetadataVSToFileE(mdVS []dataclasses.MetadataV) (taxa.FileE, error) {
 	fileE := taxa.FileE{}
 	if !IsFileE(mdVS) {
 		return fileE, fmt.Errorf("not a fileE")
 	}
+	var done [9]bool
 
 	for _, field := range mdVS {
 		switch field.MetadataS().Kind {
-		case "Name": // The bug was forgetting to add this case!
+		case "Name":
+			if done[0]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[0] = true
 			fileE.Name = field.(dataclasses.MetadataStr)
-		case "Id":
+		case "ID":
+			if done[1]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[1] = true
 			fileE.ID = field.(dataclasses.ID)
 		case "Description":
+			if done[2]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[2] = true
 			fileE.Description = field.(dataclasses.MetadataStr)
 		case "Paths":
+			if done[3]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[3] = true
 			fileE.Paths = field.(dataclasses.MetadataStrS)
 		case "Links":
+			if done[4]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[4] = true
 			fileE.Links = field.(dataclasses.MetadataLinkS)
 		case "Tags":
+			if done[5]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[5] = true
 			fileE.Tags = field.(dataclasses.MetadataStrS)
 		case "Size":
+			if done[6]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[6] = true
 			fileE.Size = field.(dataclasses.MetadataInt)
 		case "Mtime":
+			if done[7]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[7] = true
 			fileE.Mtime = field.(dataclasses.MetadataInt)
 		case "Missing":
+			if done[8]{
+				return taxa.FileE{}, fmt.Errorf("duplicate field")
+			}
+			done[8] = true
 			fileE.Missing = field.(dataclasses.MetadataBool)
-		default: //for the name, or first "# NAME" field, the value is the kind?
-			/*
-				if field.MetadataS().Kind != "Name" { //check that it actually is name
-					return fileE, fmt.Errorf("Unknown field")
-				}
-				fmt.Println("LOOK HERE!!! field=", field)
-				fmt.Println("field.MetadataS()=", field.MetadataS())
-				fileE.Name = field.(dataclasses.MetadataStr) // Now we got the name
-				fmt.Println("fileE.Name=", fileE.Name)
-			*/
-			// actually, I just had forgot to add a case "Name"
+		default:
 			return taxa.FileE{}, fmt.Errorf("not fileE - unrecognized field")
 		}
 	}

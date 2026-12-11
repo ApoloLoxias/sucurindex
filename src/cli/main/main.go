@@ -2,11 +2,13 @@ package main
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/ApoloLoxias/sucurindex/src/coil"
 	"github.com/ApoloLoxias/sucurindex/src/dataclasses"
 	"github.com/ApoloLoxias/sucurindex/src/dataclasses/taxa"
 	"github.com/ApoloLoxias/sucurindex/src/venom"
+	"github.com/ApoloLoxias/sucurindex/src/environment"
 )
 
 /*
@@ -90,7 +92,7 @@ func main() {
 	desc.Value = "HolyC"
 
 	host := taxa.HostE{
-		ID:          id,
+		ID:          dataclasses.ID{2},
 		Name:        name,
 		Description: desc,
 		OS:          os,
@@ -127,6 +129,13 @@ func main() {
 	fmt.Println("err", err)
 	fmt.Println(fileE)
 	fmt.Println(coil.WriteEpithet(fileE))
+
+	env, _ := environment.GetEnv()
+	fmt.Println(coil.FindStoragePathsFromId(env, id))
+
+	fmt.Println(environment.RetrieveEpithetFromId(env, id))
+	fmt.Println(RetrieveEpithet(id))
+	fmt.Println(filepath.Clean(environment.EnvPath))
 }
 
 /*
